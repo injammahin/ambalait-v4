@@ -32,11 +32,13 @@ export function useSmoothScroll() {
         const a = e.target.closest?.('a[href^="#"]')
         if (!a || e.defaultPrevented) return
         const id = a.getAttribute("href")
-        const el = id === "#top" ? null : document.querySelector(id)
+        const el = id === "#top" ? null : (id === "#contact" && document.querySelector("#contact-form")) || document.querySelector(id)
         if (id !== "#top" && !el) return
         e.preventDefault()
-        const y = el ? el.getBoundingClientRect().top + window.scrollY - 64 : 0
+        const margin = el ? parseFloat(getComputedStyle(el).scrollMarginTop) || 64 : 0
+        const y = el ? el.getBoundingClientRect().top + window.scrollY - margin : 0
         window.scrollTo({ top: y, behavior: reduce ? "auto" : "smooth" })
+        setTimeout(() => window.dispatchEvent(new CustomEvent("section:arrive", { detail: id })), reduce ? 0 : 700)
         history.replaceState(null, "", id)
       }
       document.addEventListener("click", onClick)
@@ -52,12 +54,18 @@ export function useSmoothScroll() {
       const a = e.target.closest?.('a[href^="#"]')
       if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey) return
       const id = a.getAttribute("href")
-      const el = id === "#top" ? 0 : document.querySelector(id)
+      // "Let's talk" links land on the form itself, not the section heading
+      const el = id === "#top" ? 0 : (id === "#contact" && document.querySelector("#contact-form")) || document.querySelector(id)
       if (el === null) return
       e.preventDefault()
       // sections carry scroll-margin-top for the fixed header, which Lenis already respects
       // ease in-out: speeds up, then settles crisply (no long creeping tail at the end)
-      lenis.scrollTo(el, { offset: 0, duration: 1.2, easing: (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2) })
+      lenis.scrollTo(el, {
+        offset: 0,
+        duration: 1.2,
+        easing: (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2),
+        onComplete: () => window.dispatchEvent(new CustomEvent("section:arrive", { detail: id })),
+      })
       history.replaceState(null, "", id)
     }
     document.addEventListener("click", onClick)

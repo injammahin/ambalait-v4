@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { AnimatePresence, motion } from "framer-motion"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import { faCheck } from "@fortawesome/free-solid-svg-icons"
@@ -58,6 +58,19 @@ export default function Contact() {
   const [errors, setErrors] = useState({})
   const [sent, setSent] = useState(false)
 
+  // when a "Let's talk" link lands here: highlight the form and put the cursor in "Your name"
+  const [flash, setFlash] = useState(0)
+  const formRef = useRef(null)
+  useEffect(() => {
+    const onArrive = (e) => {
+      if (e.detail !== "#contact") return
+      setFlash((n) => n + 1)
+      setTimeout(() => formRef.current?.querySelector("input")?.focus({ preventScroll: true }), 350)
+    }
+    window.addEventListener("section:arrive", onArrive)
+    return () => window.removeEventListener("section:arrive", onArrive)
+  }, [])
+
   const set = (k) => (e) => setValues((v) => ({ ...v, [k]: e.target.value }))
   const toggle = (id) => setInterest((list) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]))
 
@@ -81,7 +94,7 @@ export default function Contact() {
           intro="Share a few lines about your project. A project lead will reply within one working day with next steps and a rough estimate."
         />
 
-        <div className="mt-16 grid gap-14 lg:grid-cols-[minmax(0,20rem)_1fr]">
+        <div id="contact-form" className="mt-16 grid scroll-mt-24 gap-14 lg:grid-cols-[minmax(0,20rem)_1fr]">
           <div className="space-y-8 text-sm">
             <div>
               <p className="text-ink/45">Email</p>
@@ -99,7 +112,25 @@ export default function Contact() {
             </div>
           </div>
 
-          <div className="rounded-[2rem] bg-white p-7 shadow-[0_40px_100px_-50px_rgb(13_21_48/0.35)] sm:p-12">
+          <motion.div
+            ref={formRef}
+            key={flash}
+            initial={flash ? { scale: 1, boxShadow: "0 40px 100px -50px rgb(13 21 48 / 0.35), 0 0 0 0px rgb(235 35 38 / 0)" } : false}
+            animate={
+              flash
+                ? {
+                    scale: [1, 1.012, 1],
+                    boxShadow: [
+                      "0 40px 100px -50px rgb(13 21 48 / 0.35), 0 0 0 0px rgb(235 35 38 / 0)",
+                      "0 50px 110px -45px rgb(13 21 48 / 0.4), 0 0 0 6px rgb(235 35 38 / 0.22)",
+                      "0 40px 100px -50px rgb(13 21 48 / 0.35), 0 0 0 0px rgb(235 35 38 / 0)",
+                    ],
+                  }
+                : {}
+            }
+            transition={{ duration: 1.6, times: [0, 0.35, 1], ease: [0.22, 1, 0.36, 1] }}
+            className="rounded-[2rem] bg-white p-7 shadow-[0_40px_100px_-50px_rgb(13_21_48/0.35)] sm:p-12"
+          >
             <AnimatePresence mode="wait" initial={false}>
               {sent ? (
                 <motion.div
@@ -183,7 +214,7 @@ export default function Contact() {
                 </motion.form>
               )}
             </AnimatePresence>
-          </div>
+          </motion.div>
         </div>
       </div>
     </section>
