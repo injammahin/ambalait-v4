@@ -204,7 +204,7 @@ export default function Gallery() {
   const row = gallery.slice(SPOTS.length)
 
   return (
-    <section id="gallery" className="relative scroll-mt-16 overflow-x-clip bg-white pt-28 pb-24 sm:pt-40 sm:pb-32">
+    <section id="gallery" className="relative scroll-mt-16 overflow-x-clip bg-white pt-28 pb-14 sm:pt-40 sm:pb-16">
       <div className="mx-auto max-w-[1400px] px-5 sm:px-10">
         <SectionHead
           index={5}

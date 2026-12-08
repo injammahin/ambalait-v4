@@ -71,7 +71,7 @@ export default function Contact() {
   }
 
   return (
-    <section id="contact" className="scroll-mt-16 overflow-hidden bg-[#f5f4f2] py-28 sm:py-40 relative">
+    <section id="contact" className="scroll-mt-16 overflow-hidden bg-[#f5f4f2] pt-16 pb-28 sm:pt-24 sm:pb-40 relative">
 
       <div className="relative mx-auto max-w-[1400px] px-5 sm:px-10">
         <SectionHead

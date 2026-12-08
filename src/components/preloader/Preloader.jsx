@@ -6,8 +6,8 @@ import { usePageLoad } from "./usePageLoad"
 
 const COLORS = { bg: "#FFFFFF", red: "#ED1C24", grey: "#808285", track: "rgba(128,130,133,0.15)" }
 const FLY_EASE = [0.76, 0, 0.24, 1]
-const FLY = 0.95 // seconds for the logo to glide into the navbar
-const REVEAL = 0.9 // seconds for the white screen to fade off the homepage
+const FLY = 0.85 // seconds for the logo to glide into the navbar
+const REVEAL = 0.75 // seconds for the white screen to fade off the homepage
 
 const navLogo = () => document.querySelector('header img[src="/logo.png"]')
 
@@ -18,7 +18,7 @@ const navLogo = () => document.querySelector('header img[src="/logo.png"]')
  * @param {() => void} onNav   called as the flight starts (navbar slides in to meet the logo)
  * @param {() => void} onDone  called as the page reveal starts
  */
-export default function Preloader({ minDuration = 1200, onNav, onDone }) {
+export default function Preloader({ minDuration = 1000, onNav, onDone }) {
   const reduceMotion = useReducedMotion()
   const { progress, isLoaded } = usePageLoad()
   const logoRef = useRef(null)

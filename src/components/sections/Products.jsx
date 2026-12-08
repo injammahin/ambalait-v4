@@ -76,9 +76,12 @@ export default function Products() {
     const measure = () => {
       const lg = window.innerWidth >= 1024 && !reduce
       setPin(lg)
-      setHold(Math.round(window.innerHeight * 0.4))
-      // visible width excludes the scrollbar; keep a little air after the last card
-      if (track.current) setDist(Math.max(0, track.current.scrollWidth - document.documentElement.clientWidth + 8))
+      setHold(Math.round(window.innerHeight * 0.7))
+      // stop with a small, even gap after the last card (40-110px depending on
+      // screen width); visible width excludes the scrollbar
+      const cw = document.documentElement.clientWidth
+      const edge = Math.min(110, Math.max(40, (cw - 1320) / 2))
+      if (track.current) setDist(Math.max(0, track.current.scrollWidth - 40 - (cw - edge)))
     }
     measure()
     const ro = new ResizeObserver(measure)
