@@ -176,7 +176,7 @@ export default function Services() {
   const current = services.find((s) => s.id === open)
 
   return (
-    <section id="build" className="relative scroll-mt-16 overflow-x-clip bg-white py-28 sm:py-40">
+    <section id="build" className="relative scroll-mt-16 overflow-x-clip bg-white pt-16 sm:pt-24 pb-14 sm:pb-16">
       <div className="relative mx-auto max-w-[1400px] px-5 sm:px-10">
         {/* sits between the heading and the intro; only on screens wide enough for it */}
         <CodeWindow className="absolute top-0 right-[calc(22rem+5rem)] hidden min-[1360px]:block" />

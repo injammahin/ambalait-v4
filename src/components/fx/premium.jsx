@@ -55,7 +55,9 @@ export function useSmoothScroll() {
       const el = id === "#top" ? 0 : document.querySelector(id)
       if (el === null) return
       e.preventDefault()
-      lenis.scrollTo(el, { offset: id === "#top" ? 0 : -64, duration: 1.6, easing: (t) => 1 - Math.pow(1 - t, 4) })
+      // sections carry scroll-margin-top for the fixed header, which Lenis already respects
+      // ease in-out: speeds up, then settles crisply (no long creeping tail at the end)
+      lenis.scrollTo(el, { offset: 0, duration: 1.2, easing: (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2) })
       history.replaceState(null, "", id)
     }
     document.addEventListener("click", onClick)

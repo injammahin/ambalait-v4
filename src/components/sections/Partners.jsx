@@ -51,7 +51,7 @@ function Logo({ p, className = "" }) {
 export default function Partners() {
   const reduce = useReducedMotion()
   return (
-    <section id="partners" className="relative scroll-mt-16 overflow-hidden bg-[linear-gradient(180deg,#ffffff_0%,#f6f5f3_100%)] py-28 sm:py-40">
+    <section id="partners" className="relative scroll-mt-16 overflow-hidden bg-[linear-gradient(180deg,#ffffff_0%,#f6f5f3_100%)] pt-16 sm:pt-24 pb-14 sm:pb-16">
       <div className="mx-auto max-w-[1400px] px-5 sm:px-10">
         <SectionHead
           index={2}
@@ -68,11 +68,9 @@ export default function Partners() {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.3 }}
         transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
-        className="relative mt-6 hidden h-[440px] md:block [perspective:1300px] [mask-image:linear-gradient(90deg,transparent,black_12%,black_88%,transparent)]"
+        className="relative mt-6 hidden h-[360px] md:block [perspective:1300px] [mask-image:linear-gradient(90deg,transparent,black_12%,black_88%,transparent)]"
       >
-        {/* soft floor shadow under the ring */}
-        <div className="absolute bottom-6 left-1/2 h-16 w-[80%] -translate-x-1/2 rounded-[50%] bg-ink/[0.07] blur-2xl" />
-        <div className="absolute top-[56%] left-1/2" style={{ transformStyle: "preserve-3d", transform: "translateZ(260px) rotateX(-5deg)" }}>
+        <div className="absolute top-1/2 left-1/2" style={{ transformStyle: "preserve-3d", transform: "translateZ(260px) rotateX(-5deg)" }}>
           <div
             className="relative motion-safe:animate-[ring_48s_linear_infinite] hover:[animation-play-state:paused]"
             style={{ transformStyle: "preserve-3d" }}
@@ -88,8 +86,7 @@ export default function Partners() {
                   transform: `rotateY(${i * STEP}deg) translateZ(${-RADIUS}px)`,
                 }}
               >
-                {/* glossy floor reflection */}
-                <Logo p={p} className="[-webkit-box-reflect:below_14px_linear-gradient(transparent_55%,rgb(255_255_255/0.28))]" />
+                <Logo p={p} />
               </div>
             ))}
           </div>

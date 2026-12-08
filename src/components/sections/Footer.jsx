@@ -16,7 +16,7 @@ export default function Footer() {
     <footer ref={ref} className="relative overflow-hidden bg-black text-white">
       {/* 2.5D contact icons beside the call to action */}
       <ContactIcons className="absolute top-16 right-[3%] hidden h-[46vh] max-h-[460px] w-[44%] lg:block" />
-      <motion.div style={reduce ? undefined : { y }} className="pointer-events-none relative mx-auto max-w-[1400px] px-5 pt-40 pb-8 sm:px-10 [&_a]:pointer-events-auto">
+      <motion.div style={reduce ? undefined : { y }} className="pointer-events-none relative mx-auto max-w-[1400px] px-5 pt-20 pb-8 sm:px-10 sm:pt-28 [&_a]:pointer-events-auto">
         <p className="text-sm text-white/60">(07) Have a project in mind?</p>
         <a href="#contact" className="group mt-4 inline-flex items-center gap-6">
           <span className="text-[13vw] leading-[0.9] font-display font-semibold tracking-[-0.06em] sm:text-[9vw]">

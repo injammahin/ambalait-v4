@@ -20,7 +20,7 @@ function Step({ step, i, active, onActive }) {
   }, [inView, i, onActive])
 
   return (
-    <li ref={ref} className="relative flex min-h-[60vh] flex-col justify-center py-12 lg:min-h-[80vh]">
+    <li ref={ref} className="relative flex min-h-[60vh] flex-col justify-center py-12 last:min-h-0 last:pb-0 lg:min-h-[80vh] lg:last:min-h-[55vh]">
       <img src={step.image} alt="" loading="lazy" className="mb-8 aspect-[4/3] w-full rounded-3xl object-cover lg:hidden" />
 
       {/* giant number: outline that fills with colour as it reaches the centre */}
@@ -57,7 +57,7 @@ export default function Process() {
   return (
     <section
       id="process"
-      className="relative scroll-mt-16 bg-[linear-gradient(180deg,#ffffff_0%,#f4f2f0_40%,#f4f2f0_80%,#ffffff_100%)] pt-28 sm:pt-40"
+      className="relative scroll-mt-16 bg-[linear-gradient(180deg,#ffffff_0%,#f4f2f0_40%,#f4f2f0_80%,#ffffff_100%)] pt-16 sm:pt-24 pb-14 sm:pb-16"
     >
       <Orb color="white" size={130} className="top-[7rem] right-[5%] hidden md:block" speed={100} />
       <div className="mx-auto max-w-[1400px] px-5 sm:px-10">

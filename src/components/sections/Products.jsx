@@ -112,7 +112,7 @@ export default function Products() {
   return (
     <section id="products" className="scroll-mt-16 overflow-x-clip bg-[#f5f4f2] relative">
       <Orb color="ink" size={40} className="top-[14rem] right-[24%] hidden md:block" speed={50} />
-      <div className="mx-auto max-w-[1400px] px-5 pt-28 sm:px-10 sm:pt-40">
+      <div className="mx-auto max-w-[1400px] px-5 pt-16 sm:pt-24 sm:px-10">
         <SectionHead
           index={4}
           label="Products"
@@ -139,12 +139,12 @@ export default function Products() {
             </div>
           </div>
       ) : (
-        <div ref={track} className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-28 sm:px-10">
+        <div ref={track} className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-14 sm:px-10 sm:pb-16">
           {cards}
         </div>
       )}
       </div>
-      {pin && <div className="h-20" />}
+      {pin && <div className="h-14 sm:h-16" />}
     </section>
   )
 }
