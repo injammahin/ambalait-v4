@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "@fontsource-variable/figtree";
+@import "@fontsource-variable/bricolage-grotesque";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -35,7 +36,7 @@
 }
 
 @theme inline {
-  --font-display: "Figtree Variable", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", sans-serif;
+  --font-display: "Bricolage Grotesque Variable", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", sans-serif;
   --font-sans: "Figtree Variable", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
 
   --color-paper: var(--paper);
@@ -110,8 +111,8 @@
   }
   h1, h2, h3 {
     @apply font-display text-ink;
-    font-weight: 700;
-    letter-spacing: -0.035em;
+    font-weight: 560;
+    letter-spacing: -0.03em;
     line-height: 1.05;
     text-wrap: balance;
   }
@@ -166,3 +167,9 @@ main img {
 
 /* the preloader logo flies into this spot; hide the real one until it lands */
 html[data-preloading] header img[src="/logo.png"] { opacity: 0; }
+
+/* partners ring */
+@keyframes ring {
+  from { transform: rotateY(0deg); }
+  to { transform: rotateY(-360deg); }
+}

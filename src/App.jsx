@@ -8,7 +8,7 @@ import Hero from "@/components/sections/Hero"
 import Showreel from "@/components/sections/Showreel"
 import Services from "@/components/sections/Services"
 import Statement from "@/components/sections/Statement"
-import Stats from "@/components/sections/Stats"
+import Partners from "@/components/sections/Partners"
 import Process from "@/components/sections/Process"
 import Products from "@/components/sections/Products"
 import Gallery from "@/components/sections/Gallery"
@@ -36,7 +36,7 @@ export default function App() {
         <Showreel />
         <Statement />
         <Services />
-        <Stats />
+        <Partners />
         <Process />
         <Products />
         <Gallery />

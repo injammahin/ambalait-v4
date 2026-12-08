@@ -6,7 +6,6 @@ import { services, contact } from "@/data/site"
 import { cn } from "@/lib/utils"
 import { SectionHead } from "@/components/fx/Section"
 import { RollText } from "@/components/fx/premium"
-import { Orb } from "@/components/fx/Decor"
 
 
 const empty = { name: "", email: "", company: "", message: "" }
@@ -73,7 +72,6 @@ export default function Contact() {
 
   return (
     <section id="contact" className="scroll-mt-16 overflow-hidden bg-[#f5f4f2] py-28 sm:py-40 relative">
-      <Orb color="red" size={170} className="top-[22%] right-[-50px] hidden md:block" speed={110} />
 
       <div className="relative mx-auto max-w-[1400px] px-5 sm:px-10">
         <SectionHead

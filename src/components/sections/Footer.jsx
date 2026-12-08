@@ -1,30 +1,25 @@
-import { Suspense, lazy, useRef } from "react"
-import { motion, useInView, useReducedMotion, useScroll, useTransform } from "framer-motion"
+import { useRef } from "react"
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import { nav, services, socials, contact } from "@/data/site"
 import { RollText } from "@/components/fx/premium"
 
-const HeroScene = lazy(() => import("@/components/three/HeroScene"))
+import ContactIcons from "@/components/fx/ContactIcons"
 
 export default function Footer() {
   const reduce = useReducedMotion()
   const ref = useRef(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end end"] })
   const y = useTransform(scrollYProgress, [0, 1], ["-30%", "0%"])
-  const visible = useInView(ref, { margin: "100px" })
 
   return (
-    <footer ref={ref} className="relative overflow-hidden bg-[radial-gradient(90%_70%_at_70%_20%,#3a1416_0%,#1a1213_45%,#0e0c0d_100%)] text-white">
-      {/* glossy shapes behind the call to action */}
-      <div className="absolute top-0 right-0 h-[58vh] w-full opacity-90 lg:w-[55%] [mask-image:linear-gradient(to_bottom,black_70%,transparent)]">
-        <Suspense fallback={null}>
-          <HeroScene eventSource={ref} dark count={8} reduce={!!reduce} paused={!visible} />
-        </Suspense>
-      </div>
+    <footer ref={ref} className="relative overflow-hidden bg-black text-white">
+      {/* 2.5D contact icons beside the call to action */}
+      <ContactIcons className="absolute top-16 right-[3%] hidden h-[46vh] max-h-[460px] w-[44%] lg:block" />
       <motion.div style={reduce ? undefined : { y }} className="pointer-events-none relative mx-auto max-w-[1400px] px-5 pt-40 pb-8 sm:px-10 [&_a]:pointer-events-auto">
         <p className="text-sm text-white/60">(07) Have a project in mind?</p>
         <a href="#contact" className="group mt-4 inline-flex items-center gap-6">
-          <span className="text-[13vw] leading-[0.9] font-bold tracking-[-0.06em] sm:text-[9vw]">
+          <span className="text-[13vw] leading-[0.9] font-display font-semibold tracking-[-0.06em] sm:text-[9vw]">
             <RollText>Let’s talk</RollText>
           </span>
           <span className="grid size-16 shrink-0 place-items-center rounded-full bg-cobalt-bright text-2xl transition-transform duration-500 group-hover:rotate-[-45deg] sm:size-24 sm:text-4xl">

@@ -24,7 +24,7 @@ function Step({ step, i, active, onActive }) {
       <img src={step.image} alt="" loading="lazy" className="mb-8 aspect-[4/3] w-full rounded-3xl object-cover lg:hidden" />
 
       {/* giant number: outline that fills with colour as it reaches the centre */}
-      <div className="relative w-fit text-[9rem] leading-[0.8] font-bold tracking-[-0.07em] tabular-nums sm:text-[13rem]">
+      <div className="relative w-fit text-[9rem] leading-[0.8] font-display font-semibold tracking-[-0.07em] tabular-nums sm:text-[13rem]">
         <span className="text-transparent [-webkit-text-stroke:1.5px_rgb(29_29_31/0.18)]">0{i + 1}</span>
         <motion.span
           aria-hidden="true"

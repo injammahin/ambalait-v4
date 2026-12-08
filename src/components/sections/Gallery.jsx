@@ -65,9 +65,10 @@ function VelocityRow({ items, base = 2.5, onOpen }) {
               src={src}
               alt=""
               loading="lazy"
-              className="size-full object-cover transition-all duration-700 ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-110"
+              className="size-full object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(.22,1,.36,1)] will-change-transform group-hover:scale-[1.06]"
             />
-            <span className="absolute right-3 bottom-3 grid size-9 translate-y-3 place-items-center rounded-full bg-white text-sm text-ink opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100">
+            <span className="absolute inset-0 bg-black/0 transition-colors duration-700 ease-out group-hover:bg-black/15" />
+            <span className="absolute right-3 bottom-3 grid size-9 translate-y-3 scale-75 place-items-center rounded-full bg-white text-sm text-ink opacity-0 transition-[translate,scale,opacity] duration-700 ease-[cubic-bezier(.22,1,.36,1)] group-hover:translate-y-0 group-hover:scale-100 group-hover:opacity-100">
               +
             </span>
           </button>
@@ -172,17 +173,18 @@ function FloatPhoto({ src, spot, i, progress, onOpen }) {
       aria-label="Open photo"
       style={{ left: `${spot.l}%`, top: `${spot.t}%`, width: `${spot.w}%`, y: reduce ? 0 : y, rotate: spot.r }}
       initial={reduce ? false : { opacity: 0, scale: 0.7 }}
-      whileInView={{ opacity: 1, scale: 1 }}
-      whileHover={{ rotate: 0, scale: 1.06, zIndex: 20 }}
+      // entrance has its own spring + stagger; hover in/out uses a slow, even ease
+      whileInView={{ opacity: 1, scale: 1, transition: { type: "spring", stiffness: 70, damping: 18, delay: (i % 5) * 0.08 } }}
+      whileHover={{ rotate: 0, scale: 1.05, zIndex: 20 }}
       viewport={{ once: true, amount: 0.3 }}
-      transition={{ type: "spring", stiffness: 90, damping: 16, delay: (i % 5) * 0.08 }}
-      className="group absolute aspect-[4/3] overflow-hidden rounded-2xl bg-ink shadow-[0_30px_60px_-28px_rgb(13_15_26/0.5)] ring-4 ring-white"
+      transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+      className="group absolute aspect-[4/3] overflow-hidden rounded-2xl bg-ink shadow-[0_30px_60px_-28px_rgb(13_15_26/0.5)] ring-4 ring-white transition-shadow duration-700 hover:shadow-[0_45px_80px_-30px_rgb(13_15_26/0.6)]"
     >
       <img
         src={src}
         alt=""
         loading="lazy"
-        className="size-full object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-110"
+        className="size-full object-cover transition-transform duration-[1.4s] ease-[cubic-bezier(.22,1,.36,1)] will-change-transform group-hover:scale-[1.08]"
       />
     </motion.button>
   )
@@ -218,7 +220,7 @@ export default function Gallery() {
           <FloatPhoto key={src} src={src} spot={SPOTS[i]} i={i} progress={progress} onOpen={openSrc} />
         ))}
         <div className="pointer-events-none absolute top-[36%] left-1/2 w-[30%] -translate-x-1/2 text-center">
-          <p className="text-[5.5rem] leading-none font-bold tracking-[-0.06em] text-gradient">{gallery.length}+</p>
+          <p className="text-[5.5rem] leading-none font-display font-semibold tracking-[-0.06em] text-gradient">{gallery.length}+</p>
           <p className="mt-3 text-ink/55">moments from one team across Dhaka, the UK and Ghana.</p>
         </div>
       </div>

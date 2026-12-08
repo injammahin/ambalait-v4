@@ -7,7 +7,7 @@ import { ease } from "@/components/fx"
 import { PillButton, RollText, lockScroll } from "@/components/fx/premium"
 import { SectionHead } from "@/components/fx/Section"
 import { cn } from "@/lib/utils"
-import { Orb } from "@/components/fx/Decor"
+import CodeWindow from "@/components/fx/CodeWindow"
 
 
 function Card({ s, i, onOpen }) {
@@ -54,12 +54,31 @@ function Card({ s, i, onOpen }) {
               ))}
             </div>
 
-            {/* hover badge */}
-            <span className="absolute top-1/2 left-1/2 grid size-28 -translate-x-1/2 -translate-y-1/2 scale-50 place-items-center rounded-full bg-white text-sm font-semibold text-ink opacity-0 shadow-[0_20px_50px_-20px_rgb(0_0_0/0.5)] transition-[scale,opacity] duration-700 ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-100 group-hover:opacity-100">
-              View
+            {/* hover badge: circle grows in with a soft spring, a ring draws round it, the label slides up */}
+            <span className="pointer-events-none absolute top-1/2 left-1/2 size-28 -translate-x-1/2 -translate-y-1/2">
+              <span className="absolute inset-0 scale-0 rounded-full bg-white/95 opacity-0 shadow-[0_20px_50px_-20px_rgb(0_0_0/0.5)] backdrop-blur-sm transition-[scale,opacity] duration-[650ms] ease-[cubic-bezier(.34,1.45,.64,1)] group-hover:scale-100 group-hover:opacity-100" />
+              <svg viewBox="0 0 120 120" className="absolute -inset-2 size-[calc(100%+1rem)] -rotate-90">
+                <circle
+                  cx="60"
+                  cy="60"
+                  r="57"
+                  fill="none"
+                  stroke="white"
+                  strokeOpacity="0.7"
+                  strokeWidth="1.5"
+                  pathLength="1"
+                  strokeDasharray="1"
+                  className="[stroke-dashoffset:1] transition-[stroke-dashoffset] delay-150 duration-[900ms] ease-[cubic-bezier(.22,1,.36,1)] group-hover:[stroke-dashoffset:0]"
+                />
+              </svg>
+              <span className="absolute inset-0 grid place-items-center overflow-hidden rounded-full">
+                <span className="flex translate-y-6 items-center gap-1.5 text-sm font-semibold text-ink opacity-0 transition-[translate,opacity] delay-100 duration-500 ease-[cubic-bezier(.22,1,.36,1)] group-hover:translate-y-0 group-hover:opacity-100">
+                  View <span aria-hidden="true">↗</span>
+                </span>
+              </span>
             </span>
 
-            <span className="absolute right-6 bottom-4 text-[5rem] leading-none font-bold tracking-[-0.06em] text-white/90 tabular-nums sm:text-[6.5rem]">
+            <span className="absolute right-6 bottom-4 text-[5rem] leading-none font-display font-semibold tracking-[-0.06em] text-white/90 tabular-nums sm:text-[6.5rem]">
               0{i + 1}
             </span>
           </motion.div>
@@ -158,8 +177,9 @@ export default function Services() {
 
   return (
     <section id="build" className="relative scroll-mt-16 overflow-x-clip bg-white py-28 sm:py-40">
-      <Orb color="red" size={84} className="top-[9rem] right-[30%] hidden lg:block" speed={90} />
-      <div className="mx-auto max-w-[1400px] px-5 sm:px-10">
+      <div className="relative mx-auto max-w-[1400px] px-5 sm:px-10">
+        {/* sits between the heading and the intro; only on screens wide enough for it */}
+        <CodeWindow className="absolute top-0 right-[calc(22rem+5rem)] hidden min-[1360px]:block" />
         <SectionHead
           index={1}
           label="Services"

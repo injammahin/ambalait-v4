@@ -119,7 +119,7 @@ export default function Products() {
             <motion.p
               aria-hidden="true"
               style={{ x: ghostX }}
-              className="pointer-events-none absolute top-[8%] left-0 text-[18vw] leading-none font-bold tracking-[-0.07em] whitespace-nowrap text-transparent [-webkit-text-stroke:1px_rgb(29_29_31/0.08)]"
+              className="pointer-events-none absolute top-[8%] left-0 text-[18vw] leading-none font-display font-semibold tracking-[-0.07em] whitespace-nowrap text-transparent [-webkit-text-stroke:1px_rgb(29_29_31/0.08)]"
             >
               Naba ERP · TallyBoi · Ambala Shop · Ambala Support
             </motion.p>

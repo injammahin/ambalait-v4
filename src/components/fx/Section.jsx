@@ -59,7 +59,7 @@ export function SectionHead({ index, label, lines, intro, dark = false, classNam
         <MaskLines
           lines={lines}
           className={cn(
-            "text-[13vw] leading-[0.92] tracking-[-0.055em] sm:text-[9vw] lg:text-[7.2rem]",
+            "text-[12vw] leading-[0.96] tracking-[-0.04em] sm:text-[8vw] lg:text-[6rem]",
             dark && "text-white"
           )}
         />

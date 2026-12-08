@@ -8,10 +8,10 @@ import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion
 function Title({ titleX, titleX2, reduce, className }) {
   return (
     <div aria-hidden="true" className={`pointer-events-none absolute inset-0 flex flex-col items-center justify-center ${className}`}>
-      <motion.p style={reduce ? undefined : { x: titleX }} className="text-[14vw] leading-[0.85] font-bold tracking-[-0.06em] whitespace-nowrap">
+      <motion.p style={reduce ? undefined : { x: titleX }} className="text-[14vw] leading-[0.85] font-display font-semibold tracking-[-0.06em] whitespace-nowrap">
         We build.
       </motion.p>
-      <motion.p style={reduce ? undefined : { x: titleX2 }} className="text-[14vw] leading-[0.85] font-bold tracking-[-0.06em] whitespace-nowrap">
+      <motion.p style={reduce ? undefined : { x: titleX2 }} className="text-[14vw] leading-[0.85] font-display font-semibold tracking-[-0.06em] whitespace-nowrap">
         We stay.
       </motion.p>
     </div>

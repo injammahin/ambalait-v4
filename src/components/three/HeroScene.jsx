@@ -1,91 +1,53 @@
-import { useMemo, useRef } from "react"
+import { useRef } from "react"
 import * as THREE from "three"
 import { Canvas, useFrame, useThree } from "@react-three/fiber"
-import { Environment, Lightformer, RoundedBox } from "@react-three/drei"
+import { Environment, Lightformer } from "@react-three/drei"
+import { LOGOS } from "./TechLogos"
 
 /*
-  Glossy object cluster for the hero.
-  Every object floats around a home position, spins slowly, and is pushed away
+  2.5D tech logos for the hero (see TechLogos.jsx).
+  Every object floats around a home position, sways gently, and is pushed away
   from the pointer, then springs back. Lighting is procedural (Lightformers), so
   nothing is fetched from the network.
 */
 
-const BLUE = "#eb2326"
-const INK = "#0d0f1a"
-const WHITE = "#f4f6fb"
-
 const SHAPES = [
-  // [type, position, scale, material]
-  // Laid out in the open space above the headline and down the right edge,
-  // so nothing dark drifts behind the text, the paragraph or the logo.
-  // Dark pieces (ink + the glass knot, which reads dark) are held in a tight
-  // box above the headline; red and white ones may drift over the text.
-  ["glass", [0.3, 1.75, 0.8], 0.9, "glass"],
-  ["sphere", [-3.6, 1.6, -0.6], 0.8, "blue"],
-  ["torus", [2.7, 1.8, -0.6], 0.75, "ink"],
-  ["box", [4.6, 0.5, -0.4], 0.75, "blue"],
-  ["sphere", [5.1, 2.2, 0.1], 0.62, "white"],
-  ["box", [-1.9, 2.3, -1.0], 0.55, "white"],
-  ["sphere", [-1.1, 1.6, -1.6], 0.4, "ink"],
-  ["torus", [2.4, -0.85, 0.9], 0.5, "blue"],
-  ["capsule", [6.1, -0.35, -0.8], 0.55, "white"],
-  ["sphere", [-6.3, -1.5, -1.0], 0.45, "white"],
-  ["capsule", [-6.1, 1.75, -1.2], 0.45, "white"],
-  ["sphere", [5.4, -1.65, -0.6], 0.4, "blue"],
+  // [logo, position, scale, colour (generic icons only), keep-in-zone, enters-from]
+  // Pieces marked true stay in a tight box above the headline;
+  // the rest may drift. Nothing rises into the nav.
+  ["react", [1.4, 0.9, 0.2], 0.62, null, true, "right"],
+  ["git", [-1.0, 2.35, -0.6], 0.5, null, true, "top"],
+  ["mysql", [1.9, 2.05, -0.4], 0.68, null, true, "top"],
+  ["laravel", [4.9, 1.65, 0.1], 0.58, null, true, "right"],
+  ["chart", [4.4, 0.85, -0.4], 0.58, "red", false, "right"],
+  ["node", [6.2, 0.2, -0.8], 0.58, null, false, "right"],
+  ["chat", [2.7, 0.15, 0.6], 0.5, "#25d366", false, "right"],
 ]
 
 
-function Material({ kind, dark }) {
-  if (kind === "glass")
-    // cheap stand-in for real glass: dark, glossy, with a rainbow sheen
-    return (
-      <meshPhysicalMaterial
-        color={dark ? "#808285" : "#14151c"}
-        roughness={0.06}
-        metalness={0.5}
-        clearcoat={1}
-        clearcoatRoughness={0.04}
-        iridescence={1}
-        iridescenceIOR={1.6}
-        iridescenceThicknessRange={[200, 900]}
-      />
-    )
-  const color = kind === "blue" ? BLUE : kind === "ink" ? (dark ? "#808285" : INK) : WHITE
-  return (
-    <meshPhysicalMaterial
-      color={color}
-      roughness={kind === "white" ? 0.25 : 0.12}
-      metalness={kind === "ink" ? 0.3 : 0.05}
-      clearcoat={1}
-      clearcoatRoughness={0.08}
-    />
-  )
-}
-
-function Geometry({ type }) {
-  switch (type) {
-    case "torus":
-      return <torusGeometry args={[0.7, 0.3, 48, 96]} />
-    case "capsule":
-      return <capsuleGeometry args={[0.45, 0.9, 16, 32]} />
-    case "glass":
-      return <torusKnotGeometry args={[0.55, 0.2, 160, 24]} />
-    default:
-      return <sphereGeometry args={[0.8, 64, 64]} />
-  }
-}
+// phones: two neat rows across the top, in world units (no extra scaling)
+const SHAPES_MOBILE = [
+  ["react", [-0.95, 2.0, 0.2], 0.36, null, true, "top"],
+  ["mysql", [0.05, 2.05, -0.2], 0.4, null, true, "top"],
+  ["laravel", [1.0, 1.95, 0.1], 0.34, null, true, "right"],
+  ["git", [-1.1, 1.4, -0.2], 0.3, null, true, "top"],
+  ["chat", [-0.38, 1.38, 0.3], 0.32, "#25d366", true, "right"],
+  ["chart", [0.38, 1.4, -0.2], 0.32, "red", true, "right"],
+  ["node", [1.1, 1.38, -0.3], 0.32, null, true, "right"],
+]
 
 const tmp = new THREE.Vector3()
 
-function Item({ type, home, scale, kind, i, pointer3, reduce, dark }) {
+const easeOut = (x) => 1 - Math.pow(1 - x, 4) // soft landing, no overshoot
+
+function Item({ type, home, scale, kind, zone, from, i, pointer3, reduce, dark, intro, tight }) {
   const ref = useRef()
   const vel = useRef(new THREE.Vector3())
   const seed = i * 13.37
-  const spin = useMemo(() => new THREE.Vector3(Math.sin(i * 7.1), Math.cos(i * 3.3), 0).multiplyScalar(0.18), [i])
   // how far each piece may wander from home: dark ones stay in their box,
   // light ones roam (over the text is fine), nothing rises into the nav.
-  const darkPiece = kind === "ink" || kind === "glass"
-  const box = darkPiece ? { x: 0.5, down: 0.3, up: 0.3 } : { x: 1.6, down: 2.2, up: 0.6 }
+  const darkPiece = zone
+  const box = tight ? { x: 0.12, down: 0.15, up: 0.12 } : darkPiece ? { x: 0.5, down: 0.3, up: 0.3 } : { x: 1.6, down: 2.2, up: 0.6 }
 
   useFrame((state, dt) => {
     const m = ref.current
@@ -93,10 +55,29 @@ function Item({ type, home, scale, kind, i, pointer3, reduce, dark }) {
     const t = state.clock.elapsedTime
     dt = Math.min(dt, 1 / 30)
 
+    // entrance: fly in from the top or the right, spinning into place
+    if (!reduce && intro.current.t0 === null) {
+      m.visible = false
+      return
+    }
+    m.visible = true
+    if (!reduce) {
+      const p = Math.min(1, Math.max(0, (t - intro.current.t0 - 0.28 * i) / 2.8))
+      if (p < 1) {
+        const e = easeOut(p)
+        const sx = from === "right" ? home[0] + 6 : home[0] + 0.8
+        const sy = from === "top" ? home[1] + 3.5 : home[1] + 0.6
+        m.position.set(sx + (home[0] - sx) * e, sy + (home[1] - sy) * e, home[2])
+        m.rotation.set(0, 0, (from === "right" ? -1 : 1) * (1 - e) * Math.PI * 0.5)
+        vel.current.set(0, 0, 0)
+        return
+      }
+    }
+
     // slow drifting home position
     const target = tmp.set(
-      home[0] + (reduce ? 0 : Math.sin(t * 0.22 + seed) * 0.2),
-      home[1] + (reduce ? 0 : Math.cos(t * 0.27 + seed) * 0.18),
+      home[0] + (reduce ? 0 : Math.sin(t * 0.22 + seed) * (tight ? 0.06 : 0.2)),
+      home[1] + (reduce ? 0 : Math.cos(t * 0.27 + seed) * (tight ? 0.08 : 0.18)),
       home[2]
     )
 
@@ -111,10 +92,10 @@ function Item({ type, home, scale, kind, i, pointer3, reduce, dark }) {
       const dx = m.position.x - pointer3.current.x
       const dy = m.position.y - pointer3.current.y
       const d2 = dx * dx + dy * dy
-      const r = 2.2 + scale
+      const r = 1.8 + scale
       if (d2 < r * r) {
         const d = Math.sqrt(d2) || 0.001
-        const f = ((r - d) / r) * 7 * dt
+        const f = ((r - d) / r) * ((r - d) / r) * 2.2 * dt // eased: gentle near the edge
         v.x += (dx / d) * f
         v.y += (dy / d) * f
         v.z += f * 0.3
@@ -124,46 +105,47 @@ function Item({ type, home, scale, kind, i, pointer3, reduce, dark }) {
     // soft walls: ease back when a piece leaves its zone
     const lo = { x: home[0] - box.x, y: home[1] - box.down }
     const hi = { x: home[0] + box.x, y: home[1] + box.up }
-    if (m.position.x < lo.x) v.x += (lo.x - m.position.x) * 12 * dt
-    if (m.position.x > hi.x) v.x += (hi.x - m.position.x) * 12 * dt
-    if (m.position.y < lo.y) v.y += (lo.y - m.position.y) * 12 * dt
-    if (m.position.y > hi.y) v.y += (hi.y - m.position.y) * 12 * dt
+    if (m.position.x < lo.x) v.x += (lo.x - m.position.x) * 5 * dt
+    if (m.position.x > hi.x) v.x += (hi.x - m.position.x) * 5 * dt
+    if (m.position.y < lo.y) v.y += (lo.y - m.position.y) * 5 * dt
+    if (m.position.y > hi.y) v.y += (hi.y - m.position.y) * 5 * dt
 
-    v.multiplyScalar(1 - 2.2 * dt) // damping
-    m.position.addScaledVector(v, dt * 3)
+    v.multiplyScalar(1 - 3 * dt) // damping
+    m.position.addScaledVector(v, dt * 2)
     // hard limit so nothing ever overshoots far
-    m.position.x = THREE.MathUtils.clamp(m.position.x, lo.x - 0.15, hi.x + 0.15)
-    m.position.y = THREE.MathUtils.clamp(m.position.y, lo.y - 0.15, hi.y + 0.15)
+    const slack = tight ? 0.05 : 0.35
+    m.position.x = THREE.MathUtils.clamp(m.position.x, lo.x - slack, hi.x + slack)
+    m.position.y = THREE.MathUtils.clamp(m.position.y, lo.y - slack, hi.y + slack)
 
     if (!reduce) {
-      m.rotation.x += (spin.x + v.y * 0.15) * dt
-      m.rotation.y += (spin.y + v.x * 0.15) * dt + (type === "glass" ? 0.12 * dt : 0)
+      // 2.5D: logos face the viewer with only a slight tilt
+      m.rotation.x = THREE.MathUtils.damp(m.rotation.x, Math.sin(t * 0.3 + seed) * 0.1 - v.y * 0.06, 2, dt)
+      m.rotation.y = THREE.MathUtils.damp(m.rotation.y, Math.sin(t * 0.25 + seed * 1.3) * 0.22 + v.x * 0.06, 2, dt)
+      m.rotation.z = THREE.MathUtils.damp(m.rotation.z, Math.sin(t * 0.2 + seed) * 0.06, 2, dt)
     }
   })
 
-  const mesh =
-    type === "box" ? (
-      <RoundedBox ref={ref} args={[1.3, 1.3, 1.3]} radius={0.28} smoothness={6} position={home} scale={scale}>
-        <Material kind={kind} dark={dark} />
-      </RoundedBox>
-    ) : (
-      <mesh ref={ref} position={home} scale={scale} rotation={[i * 0.6, i * 0.3, 0]}>
-        <Geometry type={type} />
-        <Material kind={kind} dark={dark} />
-      </mesh>
-    )
-  return mesh
+  const Icon = LOGOS[type]
+  return (
+    <group ref={ref} position={home} scale={[scale, scale, scale * 0.5]}>
+      <Icon kind={kind} dark={dark} reduce={reduce} />
+    </group>
+  )
 }
 
-function Cluster({ reduce, compact, dark, count }) {
+function Cluster({ reduce, compact, dark, count, play }) {
+  const intro = useRef({ t0: null })
   const group = useRef()
   const pointer3 = useRef({ x: 0, y: 0, active: false })
   const { viewport } = useThree()
-  const fit = Math.min(1, viewport.width / 14)
+  // portrait phones get their own layout at full size; wider screens scale the desktop layout
+  const phone = compact && viewport.width < viewport.height
+  const fit = phone ? 1 : Math.min(1, viewport.width / 14)
 
   useFrame((state, dt) => {
     // pointer → world (z = 0 plane)
     const p = state.pointer
+    if (play && intro.current.t0 === null) intro.current.t0 = state.clock.elapsedTime
     pointer3.current.x = (p.x * viewport.width) / 2 / fit
     pointer3.current.y = (p.y * viewport.height) / 2 / fit
     if (p.x !== 0 || p.y !== 0) pointer3.current.active = true
@@ -175,17 +157,17 @@ function Cluster({ reduce, compact, dark, count }) {
     }
   })
 
-  const list = SHAPES.slice(0, compact ? Math.min(9, count) : count)
+  const list = phone ? SHAPES_MOBILE : SHAPES.slice(0, count)
   return (
     <group ref={group} scale={fit}>
-      {list.map(([type, home, scale, kind], i) => (
-        <Item key={i} i={i} type={type} home={home} scale={scale} kind={kind} pointer3={pointer3} reduce={reduce} dark={dark} />
+      {list.map(([type, home, scale, kind, zone, from], i) => (
+        <Item key={i} i={i} type={type} home={home} scale={scale * 0.72} kind={kind} zone={zone} from={from} intro={intro} tight={phone} pointer3={pointer3} reduce={reduce} dark={dark} />
       ))}
     </group>
   )
 }
 
-export default function HeroScene({ eventSource, reduce = false, paused = false, dark = false, count = SHAPES.length }) {
+export default function HeroScene({ eventSource, reduce = false, paused = false, dark = false, count = SHAPES.length, play = true }) {
   const compact = typeof window !== "undefined" && window.innerWidth < 768
   return (
     <Canvas
@@ -199,7 +181,7 @@ export default function HeroScene({ eventSource, reduce = false, paused = false,
       <ambientLight intensity={0.6} />
       <directionalLight position={[5, 6, 6]} intensity={2.2} />
       <directionalLight position={[-6, -2, 3]} intensity={0.6} color="#ffc2b8" />
-      <Cluster reduce={reduce} compact={compact} dark={dark} count={count} />
+      <Cluster reduce={reduce} compact={compact} dark={dark} count={count} play={play} />
       <Environment resolution={256} frames={1}>
         <group rotation={[-Math.PI / 3, 0, 1]}>
           <Lightformer form="circle" intensity={4} rotation-x={Math.PI / 2} position={[0, 5, -9]} scale={2} />

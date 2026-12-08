@@ -6,11 +6,46 @@ import { cn } from "@/lib/utils"
 
 const ease = [0.76, 0, 0.24, 1]
 
-/* Inertia scrolling for the whole page. Skipped when the visitor prefers reduced motion. */
+/*
+  Inertia scrolling on desktop only (mouse or trackpad, wide screen): wheel
+  scrolling glides and in-page links ease to their section. Phones and tablets
+  keep their own fast native scrolling. Skipped for reduced motion.
+*/
+const DESKTOP = "(pointer: fine) and (min-width: 1024px)"
+
 export function useSmoothScroll() {
   const reduce = useReducedMotion()
+  const [desktop, setDesktop] = useState(() => typeof window !== "undefined" && window.matchMedia(DESKTOP).matches)
+
   useEffect(() => {
-    if (reduce) return
+    const mq = window.matchMedia(DESKTOP)
+    const update = () => setDesktop(mq.matches)
+    mq.addEventListener("change", update)
+    return () => mq.removeEventListener("change", update)
+  }, [])
+
+  useEffect(() => {
+    // touch / small screens: native scrolling, quick jump for in-page links
+    if (reduce || !desktop) {
+      document.documentElement.style.scrollBehavior = "auto"
+      const onClick = (e) => {
+        const a = e.target.closest?.('a[href^="#"]')
+        if (!a || e.defaultPrevented) return
+        const id = a.getAttribute("href")
+        const el = id === "#top" ? null : document.querySelector(id)
+        if (id !== "#top" && !el) return
+        e.preventDefault()
+        const y = el ? el.getBoundingClientRect().top + window.scrollY - 64 : 0
+        window.scrollTo({ top: y, behavior: reduce ? "auto" : "smooth" })
+        history.replaceState(null, "", id)
+      }
+      document.addEventListener("click", onClick)
+      return () => {
+        document.removeEventListener("click", onClick)
+        document.documentElement.style.scrollBehavior = ""
+      }
+    }
+
     const lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 1, autoRaf: true })
     // Every in-page link (#section) glides there with a long eased scroll.
     const onClick = (e) => {
@@ -31,7 +66,7 @@ export function useSmoothScroll() {
       lenis.destroy()
       window.__lenis = undefined
     }
-  }, [reduce])
+  }, [reduce, desktop])
 }
 
 export const lockScroll = (on) => {
