@@ -52,7 +52,7 @@ function Item({ type, home, scale, kind, zone, from, i, pointer3, reduce, dark, 
   useFrame((state, dt) => {
     const m = ref.current
     if (!m) return
-    const t = state.clock.elapsedTime
+    const t = performance.now() / 1000 // continuous across pauses
     dt = Math.min(dt, 1 / 30)
 
     // entrance: fly in from the top or the right, spinning into place
@@ -62,7 +62,8 @@ function Item({ type, home, scale, kind, zone, from, i, pointer3, reduce, dark, 
     }
     m.visible = true
     if (!reduce) {
-      const p = Math.min(1, Math.max(0, (t - intro.current.t0 - 0.28 * i) / 2.8))
+      // real time, not the canvas clock (which restarts at 0 whenever the paused canvas resumes)
+      const p = Math.min(1, Math.max(0, (performance.now() / 1000 - intro.current.t0 - 0.28 * i) / 2.8))
       if (p < 1) {
         const e = easeOut(p)
         const sx = from === "right" ? home[0] + 6 : home[0] + 0.8
@@ -145,7 +146,7 @@ function Cluster({ reduce, compact, dark, count, play }) {
   useFrame((state, dt) => {
     // pointer → world (z = 0 plane)
     const p = state.pointer
-    if (play && intro.current.t0 === null) intro.current.t0 = state.clock.elapsedTime
+    if (play && intro.current.t0 === null) intro.current.t0 = performance.now() / 1000
     pointer3.current.x = (p.x * viewport.width) / 2 / fit
     pointer3.current.y = (p.y * viewport.height) / 2 / fit
     if (p.x !== 0 || p.y !== 0) pointer3.current.active = true
