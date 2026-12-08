@@ -34,7 +34,7 @@ export default function Navbar({ ready = true }) {
     <motion.header
       initial={{ y: -70 }}
       animate={ready ? { y: 0 } : {}}
-      transition={{ duration: 0.9, ease }}
+      transition={{ duration: 0.8, ease }}
       className={cn(
         "fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow] duration-500",
         scrolled || open ? "frosted shadow-[0_1px_0_rgb(0_0_0/0.08)]" : "bg-transparent"

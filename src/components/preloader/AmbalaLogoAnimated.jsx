@@ -10,16 +10,16 @@ const A_CENTER_OFFSET = 404
 
 // Timeline (seconds)
 const T = {
-  dot: 0,
-  aDraw: 0.35,
-  aFill: 0.95,
-  swirl: 1.15,
-  slide: 1.4,
-  letters: 1.72,
-  it: 2.05,
-  reg: 2.5,
+  dot: 0.0,
+  aDraw: 0.28,
+  aFill: 0.76,
+  swirl: 0.92,
+  slide: 1.12,
+  letters: 1.375,
+  it: 1.64,
+  reg: 2.0,
 }
-export const INTRO_DURATION = 2.85
+export const INTRO_DURATION = 2.28
 
 // Lets SVG transforms scale/move around each shape's own box
 const box = (originX = 0.5, originY = 0.5) => ({
@@ -81,7 +81,7 @@ export default function AmbalaLogoAnimated({ phase = "intro", colors, className 
             fill={`url(#brush-${uid})`}
             initial={{ x: 700 }}
             animate={{ x: 900 }}
-            transition={{ delay: T.it, duration: 0.5, ease: EASE_IN_OUT }}
+            transition={{ delay: T.it, duration: 0.4, ease: EASE_IN_OUT }}
           />
         </mask>
       </defs>
@@ -92,7 +92,7 @@ export default function AmbalaLogoAnimated({ phase = "intro", colors, className 
           key={key}
           initial={{ y: 70, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          transition={{ delay: T.letters + i * 0.07, duration: 0.55, ease: EASE_OUT }}
+          transition={{ delay: T.letters + i * 0.056, duration: 0.44, ease: EASE_OUT }}
         >
           <motion.path
             d={PATHS[key]}
@@ -101,13 +101,13 @@ export default function AmbalaLogoAnimated({ phase = "intro", colors, className 
             initial={{ scaleY: 1 }}
             // Tall ascenders (b, l) stretch up slightly, then settle
             animate={tall ? { scaleY: [1, 1.07, 1] } : { scaleY: 1 }}
-            transition={{ delay: T.letters + i * 0.07 + 0.3, duration: 0.55, times: [0, 0.45, 1], ease: EASE_OUT }}
+            transition={{ delay: T.letters + i * 0.056 + 0.24, duration: 0.44, times: [0, 0.45, 1], ease: EASE_OUT }}
           />
         </motion.g>
       ))}
 
       {/* ---------- Brand icon: dot + red "a" ---------- */}
-      <motion.g initial={{ x: A_CENTER_OFFSET }} animate={{ x: 0 }} transition={{ delay: T.slide, duration: 0.55, ease: EASE_IN_OUT }}>
+      <motion.g initial={{ x: A_CENTER_OFFSET }} animate={{ x: 0 }} transition={{ delay: T.slide, duration: 0.44, ease: EASE_IN_OUT }}>
         {/* Red "a" — line-draw, then fill */}
         <motion.path
           d={PATHS.aOuter}
@@ -117,8 +117,8 @@ export default function AmbalaLogoAnimated({ phase = "intro", colors, className 
           initial={{ pathLength: 0, fill: red, fillOpacity: 0 }}
           animate={{ pathLength: 1, fillOpacity: 1 }}
           transition={{
-            pathLength: { delay: T.aDraw, duration: 0.7, ease: EASE_IN_OUT },
-            fillOpacity: { delay: T.aFill, duration: 0.3, ease: "easeOut" },
+            pathLength: { delay: T.aDraw, duration: 0.56, ease: EASE_IN_OUT },
+            fillOpacity: { delay: T.aFill, duration: 0.24, ease: "easeOut" },
           }}
         />
 
@@ -132,9 +132,9 @@ export default function AmbalaLogoAnimated({ phase = "intro", colors, className 
           animate={{ pathLength: 1, fillOpacity: 1, scale: 1 }}
           style={box()}
           transition={{
-            pathLength: { delay: T.swirl, duration: 0.35, ease: EASE_OUT },
-            scale: { delay: T.swirl, duration: 0.45, ease: EASE_OUT },
-            fillOpacity: { delay: T.swirl + 0.22, duration: 0.2 },
+            pathLength: { delay: T.swirl, duration: 0.28, ease: EASE_OUT },
+            scale: { delay: T.swirl, duration: 0.36, ease: EASE_OUT },
+            fillOpacity: { delay: T.swirl + 0.18, duration: 0.16 },
           }}
         />
 
@@ -147,8 +147,8 @@ export default function AmbalaLogoAnimated({ phase = "intro", colors, className 
           animate={idle ? { scale: [1, 1.1, 1] } : { scale: [0, 1.15, 1] }}
           transition={
             idle
-              ? { duration: 1.6, repeat: Infinity, ease: "easeInOut" }
-              : { delay: T.dot, duration: 0.5, times: [0, 0.6, 1], ease: EASE_OUT }
+              ? { duration: 1.28, repeat: Infinity, ease: "easeInOut" }
+              : { delay: T.dot, duration: 0.4, times: [0, 0.6, 1], ease: EASE_OUT }
           }
         />
       </motion.g>
@@ -167,7 +167,7 @@ export default function AmbalaLogoAnimated({ phase = "intro", colors, className 
         style={box()}
         initial={{ opacity: 0, scale: 0.6 }}
         animate={{ opacity: 1, scale: 1 }}
-        transition={{ delay: T.reg, duration: 0.35, ease: EASE_OUT }}
+        transition={{ delay: T.reg, duration: 0.28, ease: EASE_OUT }}
       />
     </svg>
   )

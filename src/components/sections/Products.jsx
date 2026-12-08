@@ -9,21 +9,21 @@ import { Orb } from "@/components/fx/Decor"
 
 function ProductCard({ p, i }) {
   return (
-    <article className="group relative flex h-[68vh] max-h-[640px] min-h-[460px] w-[82vw] shrink-0 flex-col overflow-hidden rounded-[2rem] bg-ink text-white sm:w-[26rem] lg:w-[30rem]">
+    <article className="group relative flex h-[68vh] max-h-[640px] min-h-[460px] w-[82vw] shrink-0 flex-col overflow-hidden rounded-[2rem] bg-ink text-white transition-[translate,box-shadow] duration-700 ease-[cubic-bezier(.22,1,.36,1)] [transform:translateZ(0)] hover:-translate-y-2 hover:shadow-[0_40px_70px_-35px_rgb(13_15_26/0.7)] sm:w-[26rem] lg:w-[30rem]">
       <div className="relative h-[58%] overflow-hidden">
         <img
           src={p.image}
           alt=""
           loading="lazy"
-          className="size-full object-cover transition-transform duration-[1.6s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-110"
+          className="size-full object-cover transition-[opacity,scale] duration-[1.4s] ease-[cubic-bezier(.22,1,.36,1)] will-change-transform group-hover:scale-[1.06]"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/10 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/10 to-transparent transition-opacity duration-700 group-hover:opacity-80" />
         <span className="absolute top-5 left-5 rounded-full bg-black/40 px-3 py-1 text-xs font-medium">{p.tag}</span>
         <span className="absolute top-5 right-5 text-sm text-white/70 tabular-nums">0{i + 1}</span>
       </div>
       <div className="flex flex-1 flex-col p-7">
         <div className="flex items-center gap-3">
-          <span className="grid size-10 place-items-center rounded-xl bg-gradient-to-br from-cobalt-bright to-[#ff5a36] text-sm transition-transform duration-500 group-hover:rotate-12">
+          <span className="grid size-10 place-items-center rounded-xl bg-gradient-to-br from-cobalt-bright to-[#ff5a36] text-sm transition-transform duration-700 ease-[cubic-bezier(.22,1,.36,1)] group-hover:rotate-[8deg]">
             <FontAwesomeIcon icon={p.icon} />
           </span>
           <h3 className="text-3xl text-white">
@@ -33,7 +33,7 @@ function ProductCard({ p, i }) {
         <p className="mt-4 text-white/60">{p.body}</p>
         <span className="mt-auto flex items-center justify-between border-t border-white/10 pt-5 text-sm text-white/70">
           Live and maintained by our team
-          <span className="grid size-10 place-items-center rounded-full border border-white/20 transition-all duration-500 group-hover:rotate-[-45deg] group-hover:border-white group-hover:bg-white group-hover:text-ink">
+          <span className="grid size-10 place-items-center rounded-full border border-white/20 transition-[rotate,background-color,border-color,color] duration-700 ease-[cubic-bezier(.22,1,.36,1)] group-hover:rotate-[-45deg] group-hover:border-white group-hover:bg-white group-hover:text-ink">
             →
           </span>
         </span>
@@ -44,18 +44,18 @@ function ProductCard({ p, i }) {
 
 function StackCard() {
   return (
-    <div className="flex h-[68vh] max-h-[640px] min-h-[460px] w-[82vw] shrink-0 flex-col justify-between rounded-[2rem] border border-ink/10 bg-white p-8 sm:w-[26rem] lg:w-[30rem]">
+    <div className="flex h-[68vh] max-h-[640px] min-h-[460px] w-[82vw] shrink-0 flex-col rounded-[2rem] border border-ink/10 bg-white p-7 sm:w-[26rem] lg:w-[30rem]">
       <div>
         <p className="text-sm font-medium text-ink/50">Built with</p>
         <p className="mt-2 text-4xl font-bold tracking-[-0.045em]">The tools we trust.</p>
       </div>
-      <ul className="grid grid-cols-3 gap-3">
+      <ul className="mt-6 grid min-h-0 flex-1 grid-cols-3 auto-rows-fr gap-2.5">
         {stack.map((s) => (
           <li
             key={s.name}
-            className="flex aspect-square flex-col items-center justify-center gap-2 rounded-2xl bg-[#f5f4f2] text-ink/60 transition-all duration-300 hover:-translate-y-1 hover:bg-ink hover:text-white"
+            className="flex min-h-0 flex-col items-center justify-center gap-1.5 rounded-2xl bg-[#f5f4f2] text-ink/60 transition-all duration-300 hover:-translate-y-1 hover:bg-ink hover:text-white"
           >
-            <FontAwesomeIcon icon={s.icon} className="text-2xl" />
+            <FontAwesomeIcon icon={s.icon} className="text-xl" />
             <span className="text-[0.7rem] font-medium">{s.name}</span>
           </li>
         ))}
@@ -69,13 +69,16 @@ export default function Products() {
   const section = useRef(null)
   const track = useRef(null)
   const [dist, setDist] = useState(0)
+  const [hold, setHold] = useState(0) // extra scroll at the end so the last card rests in view
   const [pin, setPin] = useState(false)
 
   useLayoutEffect(() => {
     const measure = () => {
       const lg = window.innerWidth >= 1024 && !reduce
       setPin(lg)
-      if (track.current) setDist(Math.max(0, track.current.scrollWidth - window.innerWidth))
+      setHold(Math.round(window.innerHeight * 0.4))
+      // visible width excludes the scrollbar; keep a little air after the last card
+      if (track.current) setDist(Math.max(0, track.current.scrollWidth - document.documentElement.clientWidth + 8))
     }
     measure()
     const ro = new ResizeObserver(measure)
@@ -88,8 +91,10 @@ export default function Products() {
   }, [reduce, pin])
 
   const { scrollYProgress } = useScroll({ target: section, offset: ["start start", "end end"] })
-  const x = useSpring(useTransform(scrollYProgress, [0, 1], [0, -dist]), { stiffness: 140, damping: 30, mass: 0.4 })
-  const bar = useTransform(scrollYProgress, [0, 1], ["0%", "100%"])
+  // cards finish moving before the pin releases, then hold still for `hold` px
+  const end = dist + hold > 0 ? dist / (dist + hold) : 1
+  const x = useSpring(useTransform(scrollYProgress, [0, end], [0, -dist], { clamp: true }), { stiffness: 170, damping: 32, mass: 0.35 })
+  const bar = useTransform(scrollYProgress, [0, end], ["0%", "100%"], { clamp: true })
   const ghostX = useTransform(scrollYProgress, [0, 1], ["0%", "-30%"])
 
   const cards = (
@@ -113,7 +118,7 @@ export default function Products() {
         />
       </div>
 
-      <div ref={section} style={pin ? { height: `calc(100vh + ${dist}px)` } : undefined} className="relative mt-10">
+      <div ref={section} style={pin ? { height: `calc(100vh + ${dist + hold}px)` } : undefined} className="relative mt-10">
       {pin ? (
           <div className="sticky top-0 flex h-screen flex-col justify-center overflow-hidden">
             <motion.p

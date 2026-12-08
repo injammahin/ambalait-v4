@@ -157,12 +157,15 @@
   }
 }
 
-/* Photos fade in only once fully decoded (see main.jsx), never half-drawn. */
-main img:not([data-loaded]) {
-  opacity: 0;
-}
-main img {
-  transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+/* Photos fade in only once fully decoded (see main.jsx), never half-drawn.
+   Kept in the base layer so an image's own transition utilities (hover zooms) still win. */
+@layer base {
+  main img:not([data-loaded]) {
+    opacity: 0;
+  }
+  main img {
+    transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  }
 }
 
 /* the preloader logo flies into this spot; hide the real one until it lands */

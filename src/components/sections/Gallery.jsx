@@ -65,7 +65,7 @@ function VelocityRow({ items, base = 2.5, onOpen }) {
               src={src}
               alt=""
               loading="lazy"
-              className="size-full object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(.22,1,.36,1)] will-change-transform group-hover:scale-[1.06]"
+              className="size-full object-cover transition-[opacity,scale] duration-[1.2s] ease-[cubic-bezier(.22,1,.36,1)] will-change-transform group-hover:scale-[1.06]"
             />
             <span className="absolute inset-0 bg-black/0 transition-colors duration-700 ease-out group-hover:bg-black/15" />
             <span className="absolute right-3 bottom-3 grid size-9 translate-y-3 scale-75 place-items-center rounded-full bg-white text-sm text-ink opacity-0 transition-[translate,scale,opacity] duration-700 ease-[cubic-bezier(.22,1,.36,1)] group-hover:translate-y-0 group-hover:scale-100 group-hover:opacity-100">
@@ -184,7 +184,7 @@ function FloatPhoto({ src, spot, i, progress, onOpen }) {
         src={src}
         alt=""
         loading="lazy"
-        className="size-full object-cover transition-transform duration-[1.4s] ease-[cubic-bezier(.22,1,.36,1)] will-change-transform group-hover:scale-[1.08]"
+        className="size-full object-cover transition-[opacity,scale] duration-[1.4s] ease-[cubic-bezier(.22,1,.36,1)] will-change-transform group-hover:scale-[1.08]"
       />
     </motion.button>
   )

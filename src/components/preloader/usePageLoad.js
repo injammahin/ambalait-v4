@@ -14,7 +14,7 @@ import { animate, useMotionValue } from "framer-motion"
  *
  * Returns { progress: MotionValue<0..1>, isLoaded: boolean }
  */
-export function usePageLoad({ maxWait = 5000 } = {}) {
+export function usePageLoad({ maxWait = 3000 } = {}) {
   const progress = useMotionValue(0)
   const [isLoaded, setIsLoaded] = useState(false)
 
